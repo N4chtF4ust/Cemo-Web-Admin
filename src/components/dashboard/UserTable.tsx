@@ -43,7 +43,7 @@ export function UserTable() {
   }
 
   return (
-    <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-card border border-zinc-200 dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden">
       <div className="p-6 border-b border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
         <div>
           <h3 className="font-bold text-lg text-zinc-900 dark:text-white">Recent Users</h3>
@@ -51,7 +51,7 @@ export function UserTable() {
         </div>
         <button 
           onClick={() => navigate("/users")}
-          className="px-4 py-2 bg-cemo-primary/10 text-cemo-primary border border-cemo-primary/20 hover:bg-cemo-primary hover:text-black font-bold text-xs rounded-xl transition-all shadow-[0_0_15px_rgba(57,255,20,0.1)]"
+          className="px-4 py-2 text-foreground border hover:bg-muted font-bold text-xs rounded-xl transition-all"
         >
           View All
         </button>

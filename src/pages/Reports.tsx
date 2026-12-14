@@ -331,7 +331,7 @@ export function Reports() {
               className={cn(
                 "px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all border whitespace-nowrap",
                 rangeKey === range.key
-                  ? "bg-cemo-primary text-black border-cemo-primary shadow-[0_0_15px_rgba(57,255,20,0.2)]"
+                  ? "bg-cemo-primary text-black border-cemo-primary"
                   : "bg-transparent text-zinc-500 border-zinc-200 dark:border-white/10 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/5",
               )}
             >

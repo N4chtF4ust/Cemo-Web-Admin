@@ -160,12 +160,12 @@ function AccountDeletion() {
   };
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black text-sm text-zinc-500">Loading...</div>;
+    return <div className="min-h-screen flex items-center justify-center bg-page text-sm text-muted-foreground">Loading...</div>;
   }
 
   if (!user || !profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black p-4">
+      <div className="min-h-screen flex items-center justify-center bg-page p-4">
         <form onSubmit={handleEmailLogin} className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] p-6">
           <div>
             <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Delete account</h1>

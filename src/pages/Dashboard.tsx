@@ -184,7 +184,7 @@ function Dashboard() {
 
       {/* Breakdown Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm flex items-center gap-6 group">
+        <div className="bg-card border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm flex items-center gap-6 group">
             <div className="p-4 bg-blue-500/10 rounded-2xl text-blue-500 group-hover:scale-110 transition-transform">
                 <HugeiconsIcon icon={Building03Icon} className="size-8" />
             </div>
@@ -192,18 +192,18 @@ function Dashboard() {
                 <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Total Establishments</p>
                 <div className="flex items-baseline gap-2">
                     <h3 className="text-2xl font-bold text-zinc-900 dark:text-white">{loading ? "..." : stats.totalEstablishments}</h3>
-                    <span className="text-xs text-zinc-400">registered</span>
+                    <span className="text-xs text-muted-foreground">registered</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-500">
                   Contributed <span className="text-zinc-900 dark:text-white font-bold">{stats.establishmentWaste} kg</span> total waste
                   {stats.totalEstablishmentUsers > 0 && (
-                    <span className="text-zinc-400 font-normal"> ({stats.totalEstablishmentUsers} linked account{stats.totalEstablishmentUsers === 1 ? "" : "s"})</span>
+                    <span className="text-muted-foreground font-normal"> ({stats.totalEstablishmentUsers} linked account{stats.totalEstablishmentUsers === 1 ? "" : "s"})</span>
                   )}
                 </p>
             </div>
         </div>
 
-        <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm flex items-center gap-6 group">
+        <div className="bg-card border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm flex items-center gap-6 group">
             <div className="p-4 bg-orange-500/10 rounded-2xl text-orange-500 group-hover:scale-110 transition-transform">
                 <HugeiconsIcon icon={UserCircleIcon} className="size-8" />
             </div>
@@ -212,7 +212,7 @@ function Dashboard() {
                   Individual Users</p>
                 <div className="flex items-baseline gap-2">
                     <h3 className="text-2xl font-bold text-zinc-900 dark:text-white">{loading ? "..." : stats.totalIndividuals}</h3>
-                    <span className="text-xs text-zinc-400">active accounts</span>
+                    <span className="text-xs text-muted-foreground">active accounts</span>
                 </div>
                 <p className="text-xs font-medium text-zinc-500">Contributed <span className="text-zinc-900 dark:text-white font-bold">{stats.individualWaste} kg</span> total waste</p>
             </div>
@@ -221,7 +221,7 @@ function Dashboard() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-8">
-          <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm min-h-[400px] flex flex-col">
+          <div className="bg-card border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm min-h-[400px] flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
               <div>
                 <h3 className="font-bold text-lg text-zinc-900 dark:text-white">Waste Generation Trend</h3>

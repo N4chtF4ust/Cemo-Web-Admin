@@ -1,4 +1,3 @@
-// TEMPORARY visual harness — not routed in production. Delete after review.
 import { ChartCard } from "~/components/dashboard/charts/ChartCard";
 import { LineChart } from "~/components/dashboard/charts/LineChart";
 import { BarChart } from "~/components/dashboard/charts/BarChart";
@@ -21,7 +20,8 @@ const contributors = [
 
 export function ChartHarness() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black p-8 space-y-6">
+    <div className="min-h-screen bg-page p-8 space-y-6">
+      <h1 className="text-xl font-semibold">Chart preview with sample data</h1>
       <ChartCard
         title="Waste collected over time"
         subtitle="Kilograms per day, split by account type."

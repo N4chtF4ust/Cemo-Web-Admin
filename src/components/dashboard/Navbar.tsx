@@ -1,6 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Notification01Icon,
   Sun01Icon,
   Moon01Icon,
   Calendar03Icon
@@ -40,9 +39,9 @@ export function Navbar() {
   const avatarUrl = profile?.photoUrl || user?.photoURL;
 
   return (
-    <header className="h-20 shrink-0 bg-white/50 dark:bg-black/40 backdrop-blur-xl border-b border-zinc-200 dark:border-white/[0.08] sticky top-0 z-40 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-4">
+    <header className="h-20 shrink-0 border-b bg-card sticky top-0 z-40 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-4">
       <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-        <SidebarTrigger />
+        <SidebarTrigger className="size-10 shrink-0" />
         
         {/* Search */}
         <GlobalSearch />
@@ -51,7 +50,7 @@ export function Navbar() {
       {/* Right Actions */}
       <div className="flex items-center gap-3 lg:gap-6 shrink-0">
         {/* Date/Time — the sidebar leaves no room for this until well past `lg` */}
-        <div className="hidden 2xl:flex items-center gap-2 text-zinc-500 text-xs font-medium uppercase tracking-wider">
+        <div className="hidden 2xl:flex items-center gap-2 text-muted-foreground text-xs font-medium">
           <HugeiconsIcon icon={Calendar03Icon} className="size-4" />
           <span>{currentTime.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
           <span className="opacity-30">|</span>
@@ -59,9 +58,11 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-3">
-          <button 
+          <button
+            type="button"
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
             onClick={toggleTheme}
-            className="p-2.5 bg-white/50 dark:bg-white/[0.03] border border-zinc-200/50 dark:border-white/[0.08] rounded-xl hover:border-cemo-primary/30 transition-all text-zinc-600 dark:text-zinc-400"
+            className="rounded-xl border p-2.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <HugeiconsIcon icon={isDark ? Sun01Icon : Moon01Icon} className="size-5" />
           </button>
@@ -70,27 +71,31 @@ export function Navbar() {
           <div className="h-10 w-px bg-zinc-200 dark:bg-white/[0.08] mx-1" />
 
           <button
+            type="button"
+            aria-label="Account settings"
             onClick={() => navigate("/settings")}
             title="Account settings"
-            className="flex items-center gap-3 pl-1 group"
+            className="flex items-center gap-3 rounded-xl pl-1 group"
           >
             <div className="hidden lg:flex flex-col items-end">
-              <span className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-cemo-primary transition-colors max-w-[140px] xl:max-w-[180px] truncate">
+              <span className="text-sm font-bold text-foreground group-hover:underline max-w-[140px] xl:max-w-[180px] truncate">
                 {accountName}
               </span>
-              <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-medium">
-                {profile?.role === UserRole.ADMIN ? "System Manager" : profile?.role === UserRole.STAFF ? "Staff Member" : "Account"}
+              <span className="text-xs text-muted-foreground">
+                {profile?.role === UserRole.ADMIN ? "Administrator" : profile?.role === UserRole.STAFF ? "Staff" : "Account"}
               </span>
             </div>
-            <div className="size-10 rounded-xl bg-gradient-to-br from-cemo-primary/20 to-cemo-primary/5 p-px border border-cemo-primary/20 group-hover:scale-105 transition-transform">
+            <div className="size-10 rounded-xl border bg-muted p-px">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
-                  alt={accountName}
+                  alt=""
+                  width={40}
+                  height={40}
                   className="size-full rounded-[10px] object-cover"
                 />
               ) : (
-                <div className="size-full rounded-[10px] flex items-center justify-center text-xs font-bold text-cemo-primary">
+                <div className="size-full rounded-[10px] flex items-center justify-center text-xs font-bold text-foreground">
                   {accountName.slice(0, 2).toUpperCase()}
                 </div>
               )}

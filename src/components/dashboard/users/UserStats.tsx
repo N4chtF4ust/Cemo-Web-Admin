@@ -47,7 +47,7 @@ function UserStats({ users }: UserStatsProps) {
   return (
     <div className="grid grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-5 gap-3 sm:gap-4">
       {stats.map((stat, i) => (
-        <Card key={i} className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border-zinc-200 dark:border-white/[0.08] p-4 sm:p-5 rounded-2xl shadow-sm group hover:shadow-md transition-all duration-300">
+        <Card key={i} className="bg-card border-zinc-200 dark:border-white/[0.08] p-4 sm:p-5 rounded-2xl shadow-sm group hover:shadow-md transition-all duration-300">
           <div className="flex items-center justify-between gap-2">
             <div className="space-y-1 min-w-0">
               <p className="text-[10px] sm:text-xs font-bold text-zinc-500 uppercase tracking-wider">{stat.title}</p>

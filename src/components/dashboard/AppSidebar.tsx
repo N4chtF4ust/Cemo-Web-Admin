@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   DashboardCircleIcon,
@@ -20,6 +20,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  useSidebar,
 } from "~/components/ui/sidebar";
 import {
   AlertDialog,
@@ -61,14 +62,6 @@ const data: { navMain: NavEntry[]; navSecondary: NavEntry[] } = {
   ],
 };
 
-/**
- * Every nav row renders through here so the two groups cannot drift apart.
- *
- * Idle and hover states use the sidebar tokens (--sidebar-accent) rather than
- * fixed zinc values, which kept them tied to the panel surface instead of the
- * page background. Active rows are black-on-primary, matching the primary
- * buttons elsewhere in the console; white on #39ff14 is barely legible.
- */
 function NavItem({
   item,
   isActive,
@@ -81,31 +74,20 @@ function NavItem({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
+        asChild
         isActive={isActive}
-        onClick={onSelect}
         tooltip={item.title}
         className={cn(
-          // Named group so the hover effect is scoped to this row, not the
-          // whole sidebar (the bare `group` class belongs to the sidebar root).
-          "group/nav h-11 rounded-xl px-3 transition-colors duration-200",
+          "h-11 rounded-xl px-3 transition-colors",
           isActive
-            ? // Marked important: the base button ships data-active:bg-sidebar-accent,
-              // which is emitted later in the stylesheet at equal specificity and
-              // would otherwise repaint the active row in the accent grey.
-              "bg-cemo-primary! text-black! font-bold! shadow-[0_0_20px_rgba(57,255,20,0.25)]"
-            : "text-zinc-500 dark:text-zinc-400 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+            ? "data-active:bg-cemo-primary data-active:text-black data-active:hover:bg-cemo-primary data-active:hover:text-black data-active:active:bg-cemo-primary data-active:active:text-black"
+            : "text-muted-foreground hover:text-sidebar-accent-foreground",
         )}
       >
-        {/* No colour of its own: the icon inherits the row's text colour, so it
-            can never end up dark-on-dark if the row styling changes. */}
-        <HugeiconsIcon
-          icon={item.icon}
-          className={cn(
-            "size-5 shrink-0 transition-transform duration-200",
-            !isActive && "group-hover/nav:scale-110",
-          )}
-        />
-        <span className="text-sm font-bold tracking-tight">{item.title}</span>
+        <NavLink to={item.url} end onClick={onSelect}>
+          <HugeiconsIcon icon={item.icon} className="size-5 shrink-0" />
+          <span className="text-sm font-semibold">{item.title}</span>
+        </NavLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );
@@ -114,6 +96,7 @@ function NavItem({
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { setOpenMobile } = useSidebar();
   const { profile } = useCurrentAdmin();
   const isAdmin = profile?.role === UserRole.ADMIN;
 
@@ -144,58 +127,58 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader className="h-20 flex justify-center">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" className="hover:bg-transparent cursor-default group-data-[collapsible=icon]:p-0">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-cemo-primary/10 border border-cemo-primary/20 shadow-[0_0_15px_rgba(57,255,20,0.1)] shrink-0 group-data-[collapsible=icon]:size-8">
-                <img src={appIconSrc} alt="Logo" className="size-5 object-contain group-data-[collapsible=icon]:size-4" />
+            <div className="flex h-12 items-center gap-2 px-3 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:px-0">
+              <div className="flex size-9 items-center justify-center rounded-xl border bg-muted shrink-0 group-data-[collapsible=icon]:size-8">
+                <img src={appIconSrc} alt="CEMO" width={20} height={20} className="size-5 object-contain group-data-[collapsible=icon]:size-4" />
               </div>
               <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
                 <span className="font-bold text-xl text-zinc-900 dark:text-white tracking-tight uppercase">CEMO</span>
-                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-[0.2em]">Eco-Tech</span>
+                <span className="text-xs text-muted-foreground">Waste monitoring</span>
               </div>
-            </SidebarMenuButton>
+            </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       
-      <SidebarContent>
-        {/* Main Navigation */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 mb-2">
-            Control Center
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {visibleNavMain.map((item) => (
-                <NavItem
-                  key={item.title}
-                  item={item}
-                  isActive={location.pathname === item.url}
-                  onSelect={() => navigate(item.url)}
-                />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent asChild>
+        <nav aria-label="Main navigation">
+          <SidebarGroup>
+            <SidebarGroupLabel className="mb-2 px-4 text-xs font-semibold text-muted-foreground">
+              Overview
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {visibleNavMain.map((item) => (
+                  <NavItem
+                    key={item.title}
+                    item={item}
+                    isActive={location.pathname === item.url}
+                    onSelect={() => setOpenMobile(false)}
+                  />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
-        {/* Operations */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 mb-2">
-            Operations
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {visibleNavSecondary.map((item) => (
-                <NavItem
-                  key={item.title}
-                  item={item}
-                  isActive={location.pathname === item.url}
-                  onSelect={() => navigate(item.url)}
-                />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel className="mb-2 px-4 text-xs font-semibold text-muted-foreground">
+              Operations
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {visibleNavSecondary.map((item) => (
+                  <NavItem
+                    key={item.title}
+                    item={item}
+                    isActive={location.pathname === item.url}
+                    onSelect={() => setOpenMobile(false)}
+                  />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
+        </nav>
       </SidebarContent>
       
       <SidebarFooter className="border-none">
@@ -204,21 +187,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <SidebarMenuButton
-                  className="group/nav h-11 rounded-xl px-3 text-red-500 transition-colors duration-200 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
-                  tooltip="Sign Out"
+                  className="h-11 rounded-xl px-3 text-red-700 hover:bg-red-500/10 hover:text-red-800 dark:text-red-300"
+                  tooltip="Sign out"
                 >
                   <HugeiconsIcon
                     icon={Logout01Icon}
-                    className="size-5 shrink-0 transition-transform duration-200 group-hover/nav:rotate-12"
+                    className="size-5 shrink-0"
                   />
-                  <span className="text-sm font-bold tracking-tight">Sign Out</span>
+                  <span className="text-sm font-semibold">Sign out</span>
                 </SidebarMenuButton>
               </AlertDialogTrigger>
-              <AlertDialogContent className="bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-2xl">
+              <AlertDialogContent className="rounded-2xl border bg-popover">
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="text-zinc-900 dark:text-white font-bold">End Session?</AlertDialogTitle>
-                  <AlertDialogDescription className="text-zinc-500 dark:text-zinc-400">
-                    Are you sure you want to sign out? You will need to re-authenticate to access the CEMO Admin Panel.
+                  <AlertDialogTitle className="font-bold text-foreground">Sign out of CEMO?</AlertDialogTitle>
+                  <AlertDialogDescription className="text-muted-foreground">
+                    You’ll need to sign in again to use CEMO Admin.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -227,9 +210,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   </AlertDialogCancel>
                   <AlertDialogAction 
                     onClick={handleSignOut}
-                    className="rounded-xl bg-red-500 hover:bg-red-600 text-white border-none font-bold shadow-lg shadow-red-500/20"
+                    className="rounded-xl border-none bg-red-700 font-semibold text-white hover:bg-red-800"
                   >
-                    Sign Out
+                    Sign out
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

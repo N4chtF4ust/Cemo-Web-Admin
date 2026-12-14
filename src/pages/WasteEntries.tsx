@@ -266,7 +266,7 @@ export function WasteEntries() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Sidebar Selector */}
-        <Card className="lg:col-span-4 border-zinc-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] backdrop-blur-xl flex flex-col h-full">
+        <Card className="lg:col-span-4 border-zinc-200 dark:border-white/10 bg-card flex flex-col h-full">
           <CardHeader className="pb-4">
             <CardTitle className="text-sm font-bold flex items-center justify-between">
               <span className="flex items-center gap-2">
@@ -398,7 +398,7 @@ export function WasteEntries() {
         </Card>
 
         {/* Logs Area */}
-        <Card className="lg:col-span-8 border-zinc-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] backdrop-blur-xl flex flex-col h-full min-h-[580px]">
+        <Card className="lg:col-span-8 border-zinc-200 dark:border-white/10 bg-card flex flex-col h-full min-h-[580px]">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 border-b border-zinc-200 dark:border-white/10 mb-6">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <HugeiconsIcon icon={Files01Icon} className="size-4 text-cemo-primary" />

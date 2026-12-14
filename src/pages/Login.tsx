@@ -1,13 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "~/components/ui/button";
-import { LeafCursor } from "~/components/effects/LeafCursor";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import { 
   Mail01Icon, 
   LockIcon, 
-  ArrowRight01Icon, 
   ViewIcon, 
   ViewOffSlashIcon, 
   Cancel01Icon 
@@ -20,9 +18,11 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const emailInput = useRef<HTMLInputElement>(null);
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<"login" | "reset" | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
-  const [isHoveringForm, setIsHoveringForm] = useState(false);
+  const [resetMessage, setResetMessage] = useState("");
 
   const finishLogin = async (credential: import("firebase/auth").UserCredential) => {
     const [{ signOut }, { getUserProfile, getUserProfileByEmail, createUserProfile, deleteUserProfile, UserRole }] =
@@ -54,7 +54,7 @@ function Login() {
     }
     if (existingProfile.role !== UserRole.ADMIN && existingProfile.role !== UserRole.STAFF) {
       await signOut((await import("~/lib/firebase")).auth);
-      throw new Error("Unauthorized access. Only administrators and staff can login.");
+      throw new Error("Only administrators and staff can sign in.");
     }
   };
 
@@ -71,30 +71,32 @@ function Login() {
       case "auth/invalid-email":
         return "Please enter a valid email address.";
       case "auth/missing-password":
-        return "Please enter your access key.";
+        return "Enter your password.";
       case "auth/weak-password":
-        return "Access key must be at least 6 characters.";
+        return "Your password must be at least 6 characters.";
       case "auth/email-already-in-use":
       case "auth/invalid-credential":
       case "auth/wrong-password":
       case "auth/user-not-found":
-        return "Invalid credentials. Check your registry ID and access key.";
+        return "Check your email address and password.";
       default:
-        return "Unable to initialize session. Please try again.";
+        return "We couldn't sign you in. Try again.";
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending) return;
     setErrorMessage("");
+    setResetMessage("");
 
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !password) {
-      setErrorMessage("Registry ID and access key are required.");
+      setErrorMessage("Enter your email address and password.");
       return;
     }
 
-    setIsSubmitting(true);
+    setPending("login");
 
     try {
       const { signInWithEmailAndPassword } = await import("firebase/auth");
@@ -104,149 +106,161 @@ function Login() {
     } catch (error) {
       if (error instanceof Error && (
         error.message === "User profile not found. Please contact an administrator." ||
-        error.message === "Unauthorized access. Only administrators and staff can login."
+        error.message === "Only administrators and staff can sign in."
       )) {
         setErrorMessage(error.message);
       } else {
         setErrorMessage(getAuthErrorMessage(error));
       }
     } finally {
-      setIsSubmitting(false);
+      setPending(null);
+    }
+  };
+
+  const resetPassword = async () => {
+    if (pending) return;
+    setErrorMessage("");
+    setResetMessage("");
+    const address = email.trim().toLowerCase();
+    if (!address || !emailInput.current?.reportValidity()) {
+      if (!address) {
+        setErrorMessage("Enter your email address to reset your password.");
+        emailInput.current?.focus();
+      }
+      return;
+    }
+
+    setPending("reset");
+    const confirmation = "If an account uses this email address, you'll receive a password reset link.";
+    try {
+      const { sendPasswordResetEmail } = await import("firebase/auth");
+      const { auth } = await import("~/lib/firebase");
+      await sendPasswordResetEmail(auth, address);
+      setResetMessage(confirmation);
+    } catch (error) {
+      if (typeof error === "object" && error && "code" in error && error.code === "auth/user-not-found") {
+        setResetMessage(confirmation);
+      } else {
+        setErrorMessage("We couldn't send the reset email. Try again.");
+      }
+    } finally {
+      setPending(null);
     }
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black relative overflow-hidden flex items-center justify-center p-4 font-sans selection:bg-cemo-primary/30 transition-colors duration-500 cursor-default">
-      {/* Reusable Leaf Cursor Effect */}
-      <LeafCursor active={!isHoveringForm} />
+    <main className="min-h-svh bg-page flex items-center justify-center p-4 selection:bg-cemo-primary/30">
+      <div className="w-full max-w-md rounded-2xl border bg-card p-5 sm:p-8">
+        <div className="flex flex-col items-center mb-8">
+          <div className="mb-6 flex size-20 items-center justify-center rounded-2xl border bg-muted">
+            <img
+              src={appIconSrc}
+              alt=""
+              width={56}
+              height={56}
+              className="size-14 object-contain"
+            />
+          </div>
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">CEMO</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Staff and administrator sign-in</p>
+        </div>
 
-      {/* Mesh Gradient Glows */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-cemo-primary/10 dark:bg-cemo-primary/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-cemo-primary/20 dark:bg-cemo-primary/40 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] bg-cemo-primary/10 dark:bg-cemo-primary/10 rounded-full blur-[100px] pointer-events-none" />
-
-      {/* Glassmorphism Card */}
-      <div 
-        className="relative w-full max-md:max-w-md w-full max-w-md z-10"
-        onMouseEnter={() => setIsHoveringForm(true)}
-        onMouseLeave={() => setIsHoveringForm(false)}
-      >
-        <div className="absolute inset-0 bg-black/[0.01] dark:bg-white/[0.01] rounded-2xl blur-sm" />
-        <div className="relative bg-white/70 dark:bg-[#09090b]/60 backdrop-blur-2xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-8 shadow-xl dark:shadow-2xl transition-all">
-          {/* Logo / Header */}
-          <div className="flex flex-col items-center mb-8">
-            <div className="w-20 h-20 bg-white/50 dark:bg-white/[0.03] backdrop-blur-xl rounded-3xl flex items-center justify-center border border-zinc-200/50 dark:border-white/[0.08] mb-6 shadow-[0_10px_30px_rgba(57,255,20,0.1)] transition-all duration-500 hover:shadow-[0_15px_40px_rgba(57,255,20,0.2)] hover:scale-105 group/logo relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-tr from-cemo-primary/10 to-transparent opacity-0 group-hover/logo:opacity-100 transition-opacity duration-500" />
-              <img 
-                src={appIconSrc}
-                alt="CEMO Logo" 
-                className="w-14 h-14 object-contain relative z-10 drop-shadow-[0_0_10px_rgba(57,255,20,0.2)]" 
+        <form className="space-y-6" onSubmit={handleSubmit}>
+          <div className="space-y-2">
+            <label htmlFor="login-email" className="ml-1 text-sm font-medium">
+              Email address
+            </label>
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <HugeiconsIcon icon={Mail01Icon} className="size-4 text-muted-foreground" />
+              </div>
+              <input
+                id="login-email"
+                ref={emailInput}
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-12"
               />
+              {email && (
+                <button
+                  type="button"
+                  aria-label="Clear email address"
+                  onClick={() => {
+                    setEmail("");
+                    emailInput.current?.focus();
+                  }}
+                  className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground"
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
+                </button>
+              )}
             </div>
-            <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">CEMO</h1>
-            <p className="text-zinc-500 dark:text-zinc-500 text-sm mt-1">Welcome back</p>
           </div>
 
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            {/* Email Field */}
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider ml-1">
-                Registry ID
+          <div className="space-y-2">
+            <div className="ml-1 flex flex-wrap items-center justify-between gap-x-3">
+              <label htmlFor="login-password" className="text-sm font-medium">
+                Password
               </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <HugeiconsIcon icon={Mail01Icon} className="size-4 text-zinc-400 dark:text-zinc-600 group-focus-within:text-cemo-primary dark:group-focus-within:text-cemo-primary transition-colors" />
-                </div>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@cemo.tech"
-                  className="w-full bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.1] rounded-xl py-3 pl-10 pr-10 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-cemo-primary/50 focus:ring-1 focus:ring-cemo-primary/50 transition-all"
-                />
-                {email && (
-                  <button 
+              <button type="button" onClick={resetPassword} disabled={pending !== null} className="min-h-8 rounded text-sm font-medium text-emerald-800 hover:underline disabled:opacity-60 dark:text-emerald-300">
+                {pending === "reset" ? "Sending reset link…" : "Reset password"}
+              </button>
+            </div>
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <HugeiconsIcon icon={LockIcon} className="size-4 text-muted-foreground" />
+              </div>
+              <input
+                id="login-password"
+                ref={passwordInput}
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-24"
+              />
+              <div className="absolute inset-y-0 right-0 flex items-stretch">
+                {password && (
+                  <button
                     type="button"
-                    onClick={() => setEmail("")}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-600 dark:hover:text-zinc-400 transition-colors"
+                    aria-label="Clear password"
+                    onClick={() => {
+                      setPassword("");
+                      passwordInput.current?.focus();
+                    }}
+                    className="grid w-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground"
                   >
                     <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
                   </button>
                 )}
-              </div>
-            </div>
-
-            {/* Password Field */}
-            <div className="space-y-2">
-              <div className="flex justify-between items-center ml-1">
-                <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                  Access Key
-                </label>
-                <button type="button" className="text-[10px] text-cemo-primary hover:opacity-80 transition-colors uppercase tracking-widest font-bold">
-                  Recover
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="grid w-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground"
+                >
+                  <HugeiconsIcon icon={showPassword ? ViewOffSlashIcon : ViewIcon} className="size-4" />
                 </button>
               </div>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <HugeiconsIcon icon={LockIcon} className="size-4 text-zinc-400 dark:text-zinc-600 group-focus-within:text-cemo-primary dark:group-focus-within:text-cemo-primary transition-colors" />
-                </div>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.1] rounded-xl py-3 pl-10 pr-20 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-cemo-primary/50 focus:ring-1 focus:ring-cemo-primary/50 transition-all"
-                />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center gap-2">
-                  {password && (
-                    <button 
-                      type="button"
-                      onClick={() => setPassword("")}
-                      className="text-zinc-400 hover:text-zinc-600 dark:text-zinc-600 dark:hover:text-zinc-400 transition-colors"
-                    >
-                      <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
-                    </button>
-                  )}
-                  <button 
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-zinc-400 hover:text-zinc-600 dark:text-zinc-600 dark:hover:text-zinc-400 transition-colors"
-                  >
-                    <HugeiconsIcon icon={showPassword ? ViewOffSlashIcon : ViewIcon} className="size-4" />
-                  </button>
-                </div>
-              </div>
             </div>
-
-            {/* Submit Button */}
-            <Button 
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full h-12 bg-cemo-primary text-black hover:bg-cemo-primary/90 border-none font-bold rounded-xl shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-[0_0_25px_rgba(57,255,20,0.4)] transition-all duration-300 group"
-            >
-              {isSubmitting ? "Initializing..." : "Initialize Session"}
-              <HugeiconsIcon icon={ArrowRight01Icon} className="size-4 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            {errorMessage && (
-              <p className="text-xs text-red-500 text-center">{errorMessage}</p>
-            )}
-          </form>
-
-          {/* Footer */}
-          <div className="mt-8 text-center">
-            <p className="text-zinc-400 dark:text-zinc-600 text-[10px] uppercase tracking-[0.2em]">
-              Authorized personnel only
-            </p>
           </div>
-        </div>
-      </div>
 
-      {/* Decorative Elements */}
-      <div className="absolute bottom-4 left-4 flex items-center gap-2 opacity-40 dark:opacity-20">
-        <div className="size-1.5 bg-cemo-primary rounded-full animate-pulse" />
-        <span className="text-[10px] text-zinc-600 dark:text-white uppercase tracking-tighter">System Online</span>
+          <Button
+            type="submit"
+            disabled={pending !== null}
+            className="h-12 w-full rounded-xl border-none bg-cemo-primary font-bold text-black hover:bg-cemo-primary/80"
+          >
+            {pending === "login" ? "Signing in…" : "Sign in"}
+          </Button>
+          {errorMessage && (
+            <p role="alert" className="text-center text-sm text-red-700 dark:text-red-300">{errorMessage}</p>
+          )}
+          {resetMessage && <p role="status" className="text-center text-sm text-foreground">{resetMessage}</p>}
+        </form>
       </div>
-    </div>
+    </main>
   );
 }
 

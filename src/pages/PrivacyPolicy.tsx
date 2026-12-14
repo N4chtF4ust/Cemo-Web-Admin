@@ -53,7 +53,7 @@ const sections = [
 
 export function PrivacyPolicy() {
   return (
-    <main className="min-h-screen bg-zinc-100 px-4 py-10 text-zinc-900 dark:bg-gray-950 dark:text-zinc-100 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-page px-4 py-10 text-foreground sm:px-6 lg:px-8">
       <article className="mx-auto max-w-3xl rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900 sm:p-10">
         <header className="border-b border-zinc-200 pb-8 dark:border-white/10">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-cemo-primary">

@@ -93,12 +93,9 @@ export function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="size-12 border-4 border-cemo-primary/20 border-t-cemo-primary rounded-full animate-spin" />
-          <p className="text-zinc-500 font-bold text-xs uppercase tracking-[0.2em]">Verifying Access</p>
-        </div>
-      </div>
+      <main className="flex min-h-svh items-center justify-center">
+        <p role="status">Checking your access…</p>
+      </main>
     );
   }
 

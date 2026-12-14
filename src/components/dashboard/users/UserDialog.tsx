@@ -133,7 +133,7 @@ function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-2xl sm:max-w-[500px]">
+      <DialogContent className="bg-popover border border-zinc-200 dark:border-white/10 rounded-2xl sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="text-zinc-900 dark:text-white font-bold text-xl">
             {user ? "Edit User Profile" : "Add Staff User"}
@@ -371,7 +371,7 @@ function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
             <Button 
               type="submit" 
               disabled={loading}
-              className="rounded-xl bg-cemo-primary text-black hover:bg-cemo-primary/90 font-bold px-8 shadow-[0_0_15px_rgba(57,255,20,0.2)]"
+              className="rounded-xl bg-cemo-primary text-black hover:bg-cemo-primary/90 font-bold px-8"
             >
               {loading ? (user ? "Saving..." : "Creating Account & Sending Email...") : user ? "Update User" : "Create Staff Account"}
             </Button>

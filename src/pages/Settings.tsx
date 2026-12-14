@@ -54,7 +54,7 @@ function SettingsCard({
   footer?: React.ReactNode;
 }) {
   return (
-    <section className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden">
+    <section className="bg-card border border-zinc-200 dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden">
       <header className="px-6 pt-6 pb-4">
         <h3 className="text-base font-bold text-zinc-900 dark:text-white">{title}</h3>
         <p className="text-xs text-zinc-500 mt-1">{description}</p>
@@ -452,9 +452,9 @@ function Settings() {
         <p className="text-zinc-500 text-sm">Manage your administrator account</p>
       </div>
 
-      <div className="max-w-3xl space-y-6 animate-in fade-in duration-300">
+      <div className="max-w-3xl space-y-6">
         {/* Identity summary */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-card border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-5">
           <Avatar className="size-14 border border-cemo-primary/20">
             <AvatarImage src={shownAvatar || undefined} alt={accountName} />
             <AvatarFallback className="bg-cemo-primary/10 text-cemo-primary font-bold">

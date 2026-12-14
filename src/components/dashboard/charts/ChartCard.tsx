@@ -25,7 +25,7 @@ export function ChartCard({ title, subtitle, table, children, className, refresh
   return (
     <div
       className={cn(
-        "viz-root bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-4 sm:p-6 shadow-sm overflow-hidden",
+        "viz-root bg-[var(--viz-surface)] border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-4 sm:p-6 shadow-sm overflow-hidden",
         className,
       )}
     >

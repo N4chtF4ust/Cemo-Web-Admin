@@ -59,7 +59,7 @@ function UserDetails({ isOpen, onClose, user }: UserDetailsProps) {
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border-l border-zinc-200 dark:border-white/10 sm:max-w-[450px]">
+      <SheetContent className="bg-popover border-l border-zinc-200 dark:border-white/10 sm:max-w-[450px]">
         <SheetHeader className="mb-8">
           <SheetTitle className="text-zinc-900 dark:text-white font-bold text-2xl">User Details</SheetTitle>
         </SheetHeader>

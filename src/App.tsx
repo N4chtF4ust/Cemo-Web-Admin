@@ -91,10 +91,7 @@ const router = createBrowserRouter([
     path: "/account-deletion",
     element: <AccountDeletion />,
   },
-  {
-    path: "/__chartcheck",
-    element: <ChartHarness />,
-  },
+  ...(import.meta.env.DEV ? [{ path: "/__chartcheck", element: <ChartHarness /> }] : []),
   {
     path: "/login",
     element: <Login />,

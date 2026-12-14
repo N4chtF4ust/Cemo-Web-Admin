@@ -387,7 +387,7 @@ function Users() {
           </button>
         </div>
       ) : (
-        <div className="space-y-6 lg:space-y-8 animate-in fade-in duration-500">
+        <div className="space-y-6 lg:space-y-8">
           <SafeUserStats users={users} />
 
           {successNotice && (

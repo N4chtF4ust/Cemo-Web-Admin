@@ -91,9 +91,9 @@ export function GlobalSearch() {
         setRequests(data.requests);
         setLoaded(true);
       })
-      .catch((err: any) => {
-        console.error("GlobalSearch: failed to load search data:", err);
-        setError(err?.message || "Could not load search data.");
+      .catch((error: unknown) => {
+        console.error("GlobalSearch: failed to load search data:", error);
+        setError("We couldn't load searchable records. Try searching again.");
       })
       .finally(() => setLoading(false));
   };
@@ -102,8 +102,8 @@ export function GlobalSearch() {
     () => filterSearchIndexByRole(buildSearchIndex(users, entries, requests), profile?.role),
     [users, entries, requests, profile?.role],
   );
-  const results = useMemo(() => searchIndex(index, query), [index, query]);
-  const groups = useMemo(() => groupResults(results), [results]);
+  const groups = useMemo(() => groupResults(searchIndex(index, query)), [index, query]);
+  const results = groups.flatMap(([, items]) => items);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -188,12 +188,12 @@ export function GlobalSearch() {
   let flatIndex = -1;
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-md group">
+    <div ref={containerRef} className="relative w-full min-w-0 max-w-md">
       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
         <HugeiconsIcon
           icon={loading ? Loading03Icon : Search01Icon}
           className={cn(
-            "size-4 text-zinc-400 group-focus-within:text-cemo-primary transition-colors",
+            "size-4 text-muted-foreground",
             loading && "animate-spin",
           )}
         />
@@ -203,11 +203,12 @@ export function GlobalSearch() {
         type="text"
         role="combobox"
         aria-expanded={showPanel}
-        aria-controls="global-search-results"
+        aria-controls={showPanel ? "global-search-results" : undefined}
+        aria-activedescendant={showPanel && !error && results[activeIndex] ? `global-search-option-${activeIndex}` : undefined}
         aria-label="Search devices, logs and users"
         autoComplete="off"
         value={query}
-        placeholder="Search devices, logs, users..."
+        placeholder="Search"
         onFocus={() => {
           setIsOpen(true);
           ensureData();
@@ -218,10 +219,10 @@ export function GlobalSearch() {
           ensureData();
         }}
         onKeyDown={handleKeyDown}
-        className="w-full bg-zinc-100/50 dark:bg-white/[0.03] border border-zinc-200/50 dark:border-white/[0.08] rounded-xl py-2 pl-10 pr-16 text-sm outline-none focus:border-cemo-primary/50 focus:ring-1 focus:ring-cemo-primary/50 transition-all"
+        className="w-full rounded-xl border bg-background py-2 pr-2 pl-8 text-sm placeholder:text-muted-foreground sm:pr-16 sm:pl-10"
       />
       <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-        <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded-md border border-zinc-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-bold text-zinc-400">
+        <kbd className="hidden rounded-md border bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground sm:inline-flex">
           Ctrl K
         </kbd>
       </div>
@@ -230,28 +231,28 @@ export function GlobalSearch() {
         <div
           id="global-search-results"
           role="listbox"
-          className="absolute top-full left-0 right-0 mt-2 z-50 max-h-[420px] overflow-y-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl shadow-2xl p-2"
+          className="absolute top-full left-0 z-50 mt-2 max-h-[min(420px,70svh)] w-full min-w-[min(14rem,calc(100vw-5rem))] overflow-y-auto rounded-2xl border bg-popover p-2 shadow-lg"
         >
           {error ? (
-            <div className="flex items-center gap-3 px-3 py-4 text-xs text-red-500">
+            <div role="alert" className="flex items-center gap-3 px-3 py-4 text-sm text-red-700 dark:text-red-300">
               <HugeiconsIcon icon={AlertCircleIcon} className="size-4 shrink-0" />
               <span className="font-medium">{error}</span>
             </div>
           ) : results.length === 0 ? (
-            <div className="px-3 py-6 text-center">
-              <p className="text-xs font-bold text-zinc-500">
-                {loading ? "Indexing records..." : `No matches for "${query.trim()}"`}
+            <div role="status" className="break-words px-3 py-6 text-center">
+              <p className="text-sm font-semibold text-foreground">
+                {loading ? "Loading searchable records…" : "No matching records"}
               </p>
               {!loading && (
-                <p className="text-[11px] text-zinc-400 mt-1">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Try a name, email, establishment or date.
                 </p>
               )}
             </div>
           ) : (
             groups.map(([kind, items]) => (
-              <div key={kind} className="mb-1 last:mb-0">
-                <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+              <div key={kind} role="group" aria-label={SEARCH_KIND_LABELS[kind]} className="mb-1 last:mb-0">
+                <p aria-hidden="true" className="px-3 py-1.5 text-xs font-semibold text-muted-foreground">
                   {SEARCH_KIND_LABELS[kind]}
                 </p>
                 {items.map((result) => {
@@ -262,9 +263,11 @@ export function GlobalSearch() {
                   return (
                     <button
                       key={result.id}
+                      id={`global-search-option-${optionIndex}`}
                       type="button"
                       role="option"
                       aria-selected={isActive}
+                      tabIndex={-1}
                       onMouseEnter={() => setActiveIndex(optionIndex)}
                       onClick={() => goTo(result)}
                       className={cn(

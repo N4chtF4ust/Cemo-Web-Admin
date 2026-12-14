@@ -343,7 +343,7 @@ function UserManagementTable({
           {onAdd && (
             <Button 
               onClick={onAdd}
-              className="rounded-xl bg-cemo-primary text-black hover:bg-cemo-primary/90 transition-all font-bold gap-2 text-xs shadow-[0_0_15px_rgba(57,255,20,0.2)]"
+              className="rounded-xl bg-cemo-primary text-black hover:bg-cemo-primary/90 transition-all font-bold gap-2 text-xs"
             >
               <HugeiconsIcon icon={UserAdd01Icon} className="size-4" />
               Add User
@@ -353,7 +353,7 @@ function UserManagementTable({
       </div>
 
       {/* Table Section */}
-      <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[420px] sm:min-h-[520px]">
+      <div className="bg-card border border-zinc-200 dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[420px] sm:min-h-[520px]">
         {/* min-w-0 lets the table's own overflow-x-auto engage instead of stretching the card */}
         <div className="flex-1 min-w-0">
           <Table>
@@ -595,7 +595,7 @@ function UserManagementTable({
             <AlertDialogAction
               disabled={resettingPassword}
               onClick={handleConfirmResetPassword}
-              className="rounded-xl bg-cemo-primary text-black hover:bg-cemo-primary/90 font-bold text-xs shadow-[0_0_15px_rgba(57,255,20,0.2)]"
+              className="rounded-xl bg-cemo-primary text-black hover:bg-cemo-primary/90 font-bold text-xs"
             >
               {resettingPassword ? "Sending..." : "Send Reset Email"}
             </AlertDialogAction>
